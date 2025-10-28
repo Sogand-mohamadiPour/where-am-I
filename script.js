@@ -31,8 +31,13 @@ const renderError = function (msg) {
     countriesContainer.style.opacity = 1;
 };
 
-const whereAmI = function (lat, lng) {
-    fetch(`https://geocode.xyz/${lat},${lng}?geoit=json&auth=904460109414542997888x62139`)
+const whereAmI = function () {
+    getPosition().then(pos => {
+        const {latitude: lat ,longitude: lng } = pos.coords;
+
+        return fetch(`https://geocode.xyz/${lat},${lng}?geoit=json&auth=904460109414542997888x62139`)
+        console.log(`You are here: ${lat}, ${lng}`);
+    })
         .then(res => {
             if (!res.ok) throw new Error(`Problem with geocoding ${res.status}`);
             return res.json()
@@ -51,6 +56,12 @@ const whereAmI = function (lat, lng) {
         .then(data => renderCountry(data[0]))
         .catch(err => console.error(`${err.message} 💥`));
 };
-whereAmI(52.508, 13.381);
-whereAmI(19.037, 72.873);
-whereAmI(-33.933, 18.474);
+
+
+const getPosition = function () {
+    return new Promise(function (resolve, reject) {
+        navigator.geolocation.getCurrentPosition(resolve, reject);
+    });
+};
+
+btn, addEventListener('click', whereAmI);
